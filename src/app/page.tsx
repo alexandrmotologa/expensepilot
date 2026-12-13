@@ -15,7 +15,7 @@ import { round2 } from "@/lib/domain/fx";
 import { useExpenseStore } from "@/lib/storage/store";
 
 export default function CommandCenterPage() {
-  const { state, isHydrated } = useExpenseStore();
+  const { state } = useExpenseStore();
 
   const pendingClaims = state.claims.filter((c) => c.status === "pending_review");
   const pendingEur = round2(pendingClaims.reduce((sum, c) => sum + c.totalEur, 0));
@@ -71,7 +71,7 @@ export default function CommandCenterPage() {
             <Clock className="h-4 w-4 text-amber-700" strokeWidth={1.75} aria-hidden="true" />
           </div>
           <p className="font-mono-tabular mt-3 text-2xl font-semibold text-slate-900">
-            {isHydrated ? pendingClaims.length : "-"}
+            {pendingClaims.length}
           </p>
           <p className="font-mono-tabular mt-1 text-xs text-slate-600">
             {pendingEur.toFixed(2)} EUR awaiting sign-off
