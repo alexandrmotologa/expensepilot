@@ -4,7 +4,6 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
-  ArrowRight,
   CheckCircle2,
   FileUp,
   Plus,
@@ -348,7 +347,6 @@ export default function SubmitExpensePage() {
           className="btn-nowrap inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
         >
           View Approvals Queue
-          <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
         </Link>
       </div>
 
@@ -834,7 +832,7 @@ export default function SubmitExpensePage() {
 
                 {livePreview.flags.length > 0 ? (
                   <div className="space-y-2">
-                    <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-700">
+                    <h3 className="text-xs font-semibold text-slate-800">
                       Policy Findings
                     </h3>
                     {livePreview.flags.map((flag, i) => (
@@ -863,7 +861,7 @@ export default function SubmitExpensePage() {
                 )}
 
                 <div>
-                  <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-700">
+                  <h3 className="mb-2 text-xs font-semibold text-slate-800">
                     Itemized FX & Eligibility Preview
                   </h3>
                   <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white">
@@ -915,7 +913,6 @@ export default function SubmitExpensePage() {
                 className="btn-nowrap mt-3 inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-teal-800"
               >
                 Open in Finance Approvals
-                <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} />
               </Link>
             </section>
           ) : null}

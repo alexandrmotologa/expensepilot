@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { BellRing, CheckCircle2, Send, Terminal } from "lucide-react";
+import { CheckCircle2, Send } from "lucide-react";
 import { useExpenseStore } from "@/lib/storage/store";
 
 function formatShortTime(iso: string): string {
@@ -24,10 +24,7 @@ export function AuditOutbox() {
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
       <section className="ui-card rounded-xl p-5">
         <div className="mb-4 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Terminal className="h-4 w-4 text-slate-600" strokeWidth={1.75} aria-hidden="true" />
-            <h2 className="text-base font-semibold text-slate-900">Policy & Settlement Audit Log</h2>
-          </div>
+          <h2 className="text-base font-semibold text-slate-900">Policy & Settlement Audit Log</h2>
           <span className="font-mono-tabular text-xs text-slate-500">
             {state.auditLog.length} events
           </span>
@@ -48,10 +45,7 @@ export function AuditOutbox() {
 
       <section className="ui-card rounded-xl p-5">
         <div className="mb-4 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <BellRing className="h-4 w-4 text-slate-600" strokeWidth={1.75} aria-hidden="true" />
-            <h2 className="text-base font-semibold text-slate-900">Finance Notification Outbox</h2>
-          </div>
+          <h2 className="text-base font-semibold text-slate-900">Finance Notification Outbox</h2>
           <span className="font-mono-tabular text-xs text-slate-500">
             {state.outbox.length} queued
           </span>

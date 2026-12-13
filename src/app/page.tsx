@@ -4,11 +4,9 @@ import React from "react";
 import Link from "next/link";
 import {
   AlertOctagon,
-  ArrowRight,
   CheckCircle2,
   Clock,
   FilePlus2,
-  ShieldCheck,
   Wallet,
 } from "lucide-react";
 import { AuditOutbox } from "@/components/shared/AuditOutbox";
@@ -52,7 +50,6 @@ export default function CommandCenterPage() {
             className="btn-nowrap inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 active:scale-[0.98]"
           >
             Review Queue
-            <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
           </Link>
           <Link
             href="/submit"
@@ -202,8 +199,7 @@ export default function CommandCenterPage() {
       </section>
 
       <section className="ui-card rounded-xl p-5">
-        <div className="mb-4 flex items-center gap-2">
-          <ShieldCheck className="h-4 w-4 text-teal-700" strokeWidth={1.75} aria-hidden="true" />
+        <div className="mb-4">
           <h2 className="text-base font-semibold text-slate-900">
             Autopilot vs. Finance Controller Responsibility Matrix
           </h2>
