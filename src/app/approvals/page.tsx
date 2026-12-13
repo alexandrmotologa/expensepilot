@@ -257,7 +257,7 @@ function ApprovalsContent() {
                   </div>
                 ) : null}
 
-                <div className="overflow-x-auto px-5 py-3">
+                <div className="overflow-x-auto px-5 py-3" tabIndex={0} role="region" aria-label={`Line items for claim ${claim.id}`}>
                   <table className="w-full min-w-[600px] border-collapse text-left text-xs">
                     <thead>
                       <tr className="border-b border-slate-200 text-slate-500">

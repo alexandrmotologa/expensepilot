@@ -252,7 +252,7 @@ function PoliciesPageContent({
           <h2 className="text-base font-semibold text-slate-900">Corporate Employee Ledger</h2>
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Corporate employee ledger table">
           <table className="w-full min-w-[640px] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600">

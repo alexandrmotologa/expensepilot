@@ -49,8 +49,8 @@ body {
   flex-shrink: 0;
 }
 
-button,
-[role="button"],
+button:not(.whitespace-normal),
+[role="button"]:not(.whitespace-normal),
 a.btn-nowrap {
   white-space: nowrap;
   flex-shrink: 0;
