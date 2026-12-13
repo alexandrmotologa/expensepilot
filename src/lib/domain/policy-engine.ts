@@ -261,6 +261,8 @@ export function evaluateExpenseClaim(params: EvaluateExpenseParams): ExpenseClai
     });
   }
 
+  const nonWeekendOutsideEur = round2(Math.max(0, outsideWindowEur - weekendOutsideEur));
+
   if (weekendOutsideEur > 0) {
     flags.push({
       code: "WEEKEND_OUTSIDE_TRIP",
@@ -268,12 +270,13 @@ export function evaluateExpenseClaim(params: EvaluateExpenseParams): ExpenseClai
       message: `Weekend charges outside approved trip dates (${normalizedStart} to ${normalizedEnd}) totaling ${weekendOutsideEur.toFixed(2)} EUR.`,
       affectedAmountEur: weekendOutsideEur,
     });
-  } else if (outsideWindowEur > 0) {
+  }
+  if (nonWeekendOutsideEur > 0) {
     flags.push({
       code: "OUTSIDE_TRIP_WINDOW",
       severity: "warning",
-      message: `Receipt or line-item date falls outside approved trip dates (${normalizedStart} to ${normalizedEnd}) totaling ${outsideWindowEur.toFixed(2)} EUR.`,
-      affectedAmountEur: outsideWindowEur,
+      message: `Weekday charges fall outside approved trip dates (${normalizedStart} to ${normalizedEnd}) totaling ${nonWeekendOutsideEur.toFixed(2)} EUR.`,
+      affectedAmountEur: nonWeekendOutsideEur,
     });
   }
 

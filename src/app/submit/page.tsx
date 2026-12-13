@@ -266,10 +266,36 @@ export default function SubmitExpensePage() {
     [destinationCountry, tripStart, tripEnd, state.policy]
   );
 
+  const hasInvertedTripDates = Boolean(tripStart && tripEnd && tripEnd < tripStart);
+
+  const handleResetForm = () => {
+    setRawReceiptText("");
+    setTripTitle("");
+    setDestinationCountry(selectedEmployee?.defaultCountry ?? "Romania");
+    setTripStart(todayIso);
+    setTripEnd(todayIso);
+    setMerchant("");
+    setReceiptDate(todayIso);
+    setOriginalCurrency("EUR");
+    setVatNumberPresent(true);
+    setNotes("");
+    setSubmittedVia("manual");
+    setAiEngine("deterministic-fallback");
+    setAiNotice(null);
+    setLineItems([createEmptyLineItem("EUR", todayIso)]);
+    setUploadedFileName(null);
+    setCreatedClaim(null);
+    setFormError(null);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
 
+    if (hasInvertedTripDates) {
+      setFormError("Approved trip end date cannot be earlier than the trip start date.");
+      return;
+    }
     if (!merchant.trim() || merchant.trim().length < 2) {
       setFormError("Enter the merchant or hotel name.");
       return;
@@ -502,6 +528,11 @@ export default function SubmitExpensePage() {
                   onChange={(e) => setTripEnd(e.target.value)}
                   className="font-mono-tabular mt-1.5 w-full rounded-lg border border-slate-500 bg-white px-3 py-2 text-sm text-slate-900"
                 />
+                {hasInvertedTripDates ? (
+                  <p role="alert" className="mt-1 text-xs font-medium text-rose-700">
+                    Trip end date cannot be earlier than trip start date.
+                  </p>
+                ) : null}
               </div>
 
               <div>
@@ -736,8 +767,16 @@ export default function SubmitExpensePage() {
 
             <div className="flex flex-wrap items-center justify-end gap-3 border-t border-slate-200 pt-4">
               <button
-                type="submit"
+                type="button"
                 disabled={isSyncing || isParsing}
+                onClick={handleResetForm}
+                className="btn-nowrap rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+              >
+                Clear Form
+              </button>
+              <button
+                type="submit"
+                disabled={isSyncing || isParsing || hasInvertedTripDates}
                 className="btn-nowrap inline-flex items-center gap-2 rounded-lg bg-teal-700 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-teal-800 active:scale-[0.98] disabled:opacity-50 cursor-pointer"
               >
                 <CheckCircle2 className="h-4 w-4" strokeWidth={1.75} />

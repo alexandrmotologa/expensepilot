@@ -6,6 +6,7 @@ import {
   OutboxMessage,
   SubmitClaimPayload,
 } from "../storage/types";
+import { round2 } from "../domain/fx";
 import { DEFAULT_POLICY_CONFIG, evaluateExpenseClaim } from "../domain/policy-engine";
 
 export const SEED_EMPLOYEES: EmployeeProfile[] = [
@@ -344,7 +345,7 @@ export function createSeedState(): ExpenseAppState {
       actorName: "ExpensePilot Policy Engine",
       workflow: "settlement",
       summary:
-        "Auto-approved EXP-2026-101 (Elena Moraru, 80.40 EUR) within Romania per-diem limits and auto-approve cap.",
+        "Auto-approved EXP-2026-101 (Elena Moraru, 80.41 EUR) within Romania per-diem limits and auto-approve cap.",
       minutesSaved: 11,
     },
   ];
@@ -369,6 +370,10 @@ export function createSeedState(): ExpenseAppState {
     },
   ];
 
+  const blockedViolationsEur = round2(
+    claims.reduce((sum, claim) => sum + claim.deductedEur, 0)
+  );
+
   return {
     version: 1,
     employees: SEED_EMPLOYEES.map((e) => ({ ...e })),
@@ -379,7 +384,7 @@ export function createSeedState(): ExpenseAppState {
     metrics: {
       automatedChecksCount: claims.length,
       minutesSavedTotal: 42,
-      blockedViolationsEur: 75,
+      blockedViolationsEur,
     },
   };
 }

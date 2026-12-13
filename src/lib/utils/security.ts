@@ -92,3 +92,44 @@ export function validatePublicWebhookUrl(
 
   return { ok: true, url: urlObj };
 }
+
+/**
+ * Validates binary magic bytes for PDF and DOCX uploads so spoofed file extensions
+ * cannot be passed to document parsers.
+ */
+export function validateReceiptFileMagicBytes(
+  fileName: string,
+  buffer: Buffer
+): { ok: true } | { ok: false; reason: string } {
+  const lower = fileName.toLowerCase();
+
+  if (lower.endsWith(".pdf")) {
+    const headerSlice = buffer.subarray(0, 1024).toString("latin1");
+    if (!headerSlice.includes("%PDF-")) {
+      return {
+        ok: false,
+        reason: "Uploaded PDF does not contain a valid %PDF- binary header.",
+      };
+    }
+    return { ok: true };
+  }
+
+  if (lower.endsWith(".docx")) {
+    if (buffer.length < 4 || buffer[0] !== 0x50 || buffer[1] !== 0x4b) {
+      return {
+        ok: false,
+        reason: "Uploaded DOCX does not contain a valid ZIP/PK container header.",
+      };
+    }
+    return { ok: true };
+  }
+
+  if (lower.endsWith(".txt") || lower.endsWith(".md")) {
+    return { ok: true };
+  }
+
+  return {
+    ok: false,
+    reason: "Unsupported file format. Upload PDF, DOCX, TXT, or MD.",
+  };
+}

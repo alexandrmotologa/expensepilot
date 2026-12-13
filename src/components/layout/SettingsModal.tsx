@@ -13,6 +13,14 @@ export function SettingsModal({
   isOpen: boolean;
   onClose: () => void;
 }) {
+  useEscapeClose(isOpen, onClose);
+
+  if (!isOpen) return null;
+
+  return <SettingsDialogContent onClose={onClose} />;
+}
+
+function SettingsDialogContent({ onClose }: { onClose: () => void }) {
   const {
     aiSettings,
     updateAiSettings,
@@ -27,10 +35,6 @@ export function SettingsModal({
   const [apiKey, setApiKey] = useState(aiSettings.apiKey);
   const [model, setModel] = useState(aiSettings.model);
   const [webhookUrl, setWebhookUrl] = useState(aiSettings.webhookUrl);
-
-  useEscapeClose(isOpen, onClose);
-
-  if (!isOpen) return null;
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();

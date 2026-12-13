@@ -107,12 +107,24 @@ export async function POST(req: NextRequest) {
       const res = await fetch(urlCheck.url.toString(), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        redirect: "manual",
         body: JSON.stringify({
           text: `[ExpensePilot] ${parsed.data.event.subject} - ${parsed.data.event.bodyPreview}`,
           ...parsed.data.event,
         }),
         signal: controller.signal,
       });
+      if (res.status >= 300 && res.status < 400) {
+        return NextResponse.json(
+          {
+            delivered: telegramDelivered,
+            deliveryStatus: telegramDelivered ? "delivered" : "failed",
+            reason: "Webhook HTTP redirects are blocked for security.",
+            statusCode: res.status,
+          },
+          { status: telegramDelivered ? 200 : 400 }
+        );
+      }
       const ok = res.ok || telegramDelivered;
       return NextResponse.json({
         delivered: ok,

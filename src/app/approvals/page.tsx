@@ -198,7 +198,7 @@ function ApprovalsContent() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 border-b border-slate-100 px-5 py-3 text-xs sm:grid-cols-5">
+                <div className="grid grid-cols-2 gap-3 border-b border-slate-100 px-5 py-3 text-xs sm:grid-cols-3 lg:grid-cols-6">
                   <div>
                     <div className="text-slate-500">Original Total</div>
                     <div className="font-mono-tabular mt-0.5 font-semibold text-slate-900">
@@ -209,6 +209,12 @@ function ApprovalsContent() {
                     <div className="text-slate-500">Normalized EUR</div>
                     <div className="font-mono-tabular mt-0.5 font-semibold text-slate-900">
                       {claim.totalEur.toFixed(2)} EUR
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-slate-500">Meals / Per-Diem Cap</div>
+                    <div className="font-mono-tabular mt-0.5 font-semibold text-slate-800">
+                      {claim.mealsClaimedEur.toFixed(2)} / {claim.perDiemCapEur.toFixed(2)} EUR
                     </div>
                   </div>
                   <div>
@@ -327,7 +333,7 @@ function ApprovalsContent() {
                     {canApproveSubset ? (
                       <button
                         type="button"
-                        disabled={isSyncing}
+                        disabled={isSyncing || claim.status === "approved_subset"}
                         onClick={() =>
                           void decideClaim({
                             claimId: claim.id,
@@ -346,7 +352,7 @@ function ApprovalsContent() {
                     {!isDuplicate ? (
                       <button
                         type="button"
-                        disabled={isSyncing}
+                        disabled={isSyncing || claim.status === "approved_full"}
                         onClick={() =>
                           void decideClaim({
                             claimId: claim.id,
@@ -364,7 +370,7 @@ function ApprovalsContent() {
 
                     <button
                       type="button"
-                      disabled={isSyncing}
+                      disabled={isSyncing || claim.status === "rejected"}
                       onClick={() =>
                         void decideClaim({
                           claimId: claim.id,

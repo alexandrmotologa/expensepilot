@@ -6,8 +6,31 @@ import { useExpenseStore } from "@/lib/storage/store";
 import { PolicyConfig, TripCountry } from "@/lib/storage/types";
 
 export default function PoliciesPage() {
-  const { state, updatePolicy, addEmployee, isSyncing } = useExpenseStore();
+  const { state, isHydrated, updatePolicy, addEmployee, isSyncing } = useExpenseStore();
+  const policyKey = `${isHydrated ? "ready" : "ssr"}:${JSON.stringify(state.policy)}`;
 
+  return (
+    <PoliciesPageContent
+      key={policyKey}
+      state={state}
+      updatePolicy={updatePolicy}
+      addEmployee={addEmployee}
+      isSyncing={isSyncing}
+    />
+  );
+}
+
+function PoliciesPageContent({
+  state,
+  updatePolicy,
+  addEmployee,
+  isSyncing,
+}: {
+  state: ReturnType<typeof useExpenseStore>["state"];
+  updatePolicy: ReturnType<typeof useExpenseStore>["updatePolicy"];
+  addEmployee: ReturnType<typeof useExpenseStore>["addEmployee"];
+  isSyncing: boolean;
+}) {
   const [autoApproveCapEur, setAutoApproveCapEur] = useState(
     String(state.policy.autoApproveCapEur)
   );

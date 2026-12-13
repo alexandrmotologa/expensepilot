@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import { parseExpenseFallback } from "../src/lib/ai/fallback";
 import { evaluateRateLimitStep } from "../src/lib/ai/rate-limit";
 import { SAMPLE_RECEIPT_PRESETS } from "../src/lib/data/seed";
-import { validatePublicWebhookUrl } from "../src/lib/utils/security";
+import {
+  validatePublicWebhookUrl,
+  validateReceiptFileMagicBytes,
+} from "../src/lib/utils/security";
 
 describe("Deterministic Receipt Fallback Parser", () => {
   it("parses Bucharest clean RON receipt preset accurately", () => {
@@ -94,5 +97,26 @@ describe("Rate Limiter Evaluation", () => {
       nowMs: base + 125_000,
     });
     expect(afterWindow.info.allowed).toBe(true);
+  });
+});
+
+describe("Receipt Upload Magic Bytes Validation", () => {
+  it("accepts valid PDF and DOCX binary headers and rejects spoofed extensions", () => {
+    expect(
+      validateReceiptFileMagicBytes("receipt.pdf", Buffer.from("%PDF-1.4\n1 0 obj")).ok
+    ).toBe(true);
+    expect(
+      validateReceiptFileMagicBytes("spoofed.pdf", Buffer.from("plain text pretending to be pdf"))
+        .ok
+    ).toBe(false);
+
+    expect(
+      validateReceiptFileMagicBytes("folio.docx", Buffer.from([0x50, 0x4b, 0x03, 0x04])).ok
+    ).toBe(true);
+    expect(
+      validateReceiptFileMagicBytes("spoofed.docx", Buffer.from("<html>not a zip</html>")).ok
+    ).toBe(false);
+
+    expect(validateReceiptFileMagicBytes("notes.txt", Buffer.from("Taxi 20 EUR")).ok).toBe(true);
   });
 });

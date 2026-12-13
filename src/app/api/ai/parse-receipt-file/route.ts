@@ -3,6 +3,7 @@ import mammoth from "mammoth";
 import { extractText, getDocumentProxy } from "unpdf";
 import { extractExpenseWithAi } from "@/lib/ai/client";
 import { readAiConfigFromRequest } from "@/lib/ai/request-config";
+import { validateReceiptFileMagicBytes } from "@/lib/utils/security";
 
 const MAX_FILE_BYTES = 4 * 1024 * 1024; // 4 MB
 
@@ -52,10 +53,13 @@ export async function POST(req: NextRequest) {
     }
 
     const arrayBuffer = await file.arrayBuffer();
-    const rawExtracted = await extractReceiptTextFromBuffer(
-      file.name,
-      Buffer.from(arrayBuffer)
-    );
+    const buffer = Buffer.from(arrayBuffer);
+    const magicCheck = validateReceiptFileMagicBytes(file.name, buffer);
+    if (!magicCheck.ok) {
+      return NextResponse.json({ error: magicCheck.reason }, { status: 400 });
+    }
+
+    const rawExtracted = await extractReceiptTextFromBuffer(file.name, buffer);
     const cleanedText = rawExtracted.replace(/\0/g, "").trim().slice(0, 20_000);
 
     if (cleanedText.length < 10) {
