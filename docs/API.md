@@ -51,7 +51,7 @@ Returns structured receipt fields (`merchant`, `receiptDate`, `originalCurrency`
 
 ## `POST /api/ai/parse-receipt-file`
 
-Accepts `multipart/form-data` with field `file` (`PDF`, `DOCX`, `TXT`, or `MD`, max `4 MB`). Extracts text with `unpdf` or `mammoth`, caps text at `20,000` characters, and returns the same structured extraction payload plus `fileName` and `extractedText`.
+Accepts `multipart/form-data` with field `file` (`PDF`, `DOCX`, `TXT`, or `MD`, max `4 MB`). Validates binary magic bytes (`%PDF-` and ZIP `PK` headers), extracts text with `unpdf` or `mammoth`, caps text at `20,000` characters, and returns the same structured extraction payload plus `fileName` and `extractedText`.
 
 ## `POST /api/webhooks/dispatch`
 

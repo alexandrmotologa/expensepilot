@@ -1,36 +1,96 @@
-# ExpensePilot
+<p align="center">
+  <img src="docs/images/logo.png?raw=true" alt="ExpensePilot Logo" width="130" style="border-radius: 24px;" />
+</p>
 
-Employee travel, per-diem allowance, and corporate receipt compliance autopilot. Built with Next.js 16, React 19, TypeScript, Zod, and Supabase Postgres.
+<h1 align="center">ExpensePilot</h1>
 
-[Architecture](docs/ARCHITECTURE.md) | [API Reference](docs/API.md) | [Database Schema](docs/supabase_schema.sql) | [Master Plan](MASTER_PLAN.md) | [MIT License](LICENSE)
+<p align="center">
+  <strong>Employee travel, per-diem allowance, and corporate receipt compliance autopilot.</strong>
+</p>
+
+<p align="center">
+  <a href="https://expensepilot-one.vercel.app"><img src="https://img.shields.io/badge/demo-live-0f766e?style=flat-square" alt="Live Demo" /></a>
+  <img src="https://img.shields.io/badge/Next.js-16-0f172a?style=flat-square" alt="Next.js 16" />
+  <img src="https://img.shields.io/badge/TypeScript-5.8-3178c6?style=flat-square" alt="TypeScript 5.8" />
+  <img src="https://img.shields.io/badge/PostgreSQL-Supabase_RLS-3ecf8e?style=flat-square" alt="Supabase RLS" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT License" /></a>
+</p>
+
+<p align="center">
+  <a href="https://expensepilot-one.vercel.app">Live App</a> &bull;
+  <a href="docs/ARCHITECTURE.md">Architecture</a> &bull;
+  <a href="docs/API.md">API Reference</a> &bull;
+  <a href="docs/supabase_schema.sql">SQL Schema</a> &bull;
+  <a href="MASTER_PLAN.md">Master Plan</a>
+</p>
+
+---
+
+## Live Workflow Demo
+
+<p align="center">
+  <img src="docs/images/expensepilot_demo.gif" alt="ExpensePilot end-to-end receipt parsing, policy violation detection, and compliant subset approval demo" width="880" />
+</p>
 
 ## Overview
 
-Finance teams spend hours manually auditing employee travel claims across currencies (`EUR`, `MDL`, `RON`, `USD`), verifying country per-diem limits, and checking line items for prohibited expenses or duplicate submissions. ExpensePilot automates receipt extraction from PDF, DOCX, and TXT files, applies deterministic policy rules, separates compliant reimbursable subsets from disallowed items, and exports A4 expense vouchers and accounting payroll CSV files.
+Finance teams spend hours manually auditing employee travel claims across currencies (`EUR`, `MDL`, `RON`, `USD`), verifying country per-diem limits, and checking receipt line items for prohibited expenses or duplicate submissions. ExpensePilot extracts structured data from `PDF`, `DOCX`, and `TXT` receipts, applies deterministic policy and FX rules, separates compliant reimbursable subsets from disallowed charges, and exports printable A4 expense vouchers and accounting payroll CSV batches.
 
 ### Portfolio Positioning (0% Overlap)
 
-ExpensePilot covers internal employee Travel and Expense (T&E) policy compliance:
+Audited across all repositories in `B:\workgit`:
 
-- `reconcileai`: External vendor 3-way Accounts Payable matching (Invoices, Purchase Orders, Goods Receipts).
-- `hr-autopilot`: HR onboarding, leave overlap detection, and offboarding liquidation.
-- `expensepilot`: Internal employee receipt parsing, multi-currency FX conversion, country per-diem math, duplicate receipt SHA-256 detection, and partial subset settlement.
+| Repository | Scope | Role in Ecosystem |
+| :--- | :--- | :--- |
+| `reconcileai` | External Vendor AP | Matches supplier invoices against Purchase Orders and Goods Receipts (`3-way AP matching`). |
+| `hr-autopilot` | HR Operations | Manages CV onboarding, leave overlap analysis, and employee offboarding liquidation. |
+| **`expensepilot`** | **Employee T&E Compliance** | **Parses employee receipts (`PDF`/`DOCX`/`TXT`), normalizes `EUR`/`MDL`/`RON`/`USD`, enforces country per-diem caps, detects SHA-256 duplicates, and settles compliant subsets.** |
 
 ## Core Capabilities
 
-- **Receipt Ingestion (PDF, DOCX, TXT)**: Extracts merchant, receipt date, currency, line items, and trip dates using `unpdf` and `mammoth`, paired with OpenAI, Anthropic, or Gemini structured JSON parsing and a deterministic fallback parser.
-- **Multi-Currency FX Normalization**: Converts line items from `EUR`, `MDL`, `RON`, and `USD` into `EUR` using configurable reference rates with exact line-by-line audit math.
-- **Per-Diem Allowance Engine**: Computes trip duration in UTC calendar days and caps eligible meal claims against country-specific daily allowances (`Moldova`, `Romania`, `EU Standard`, `US`).
-- **SHA-256 Duplicate Detection**: Normalizes merchant names, dates, amounts, and currencies into a deterministic SHA-256 fingerprint to catch duplicate claims across submissions.
-- **Automatic Partial Deduction**: When a receipt mixes valid business charges with prohibited items (alcohol, minibar, upgrades), weekend out-of-window taxis, or excess meals, ExpensePilot computes the exact compliant subset so Finance can settle valid portions in one click.
-- **Human-in-the-Loop Triage & Exports**: Three-tier verdicts (`Auto-Approved`, `Needs Finance Review`, `Policy Violation`), printable A4 vouchers, RFC-4180 payroll CSV export, and SSRF-protected webhook notifications.
+- **Receipt Ingestion (`PDF`, `DOCX`, `TXT`, `MD`)**: Validates binary magic bytes (`%PDF-` and ZIP/PK container headers), extracts text via `unpdf` and `mammoth`, parses line items via OpenAI, Anthropic, or Gemini with strict Zod validation, and automatically switches to a deterministic parser when no API key is present or rate limits trigger.
+- **Multi-Currency FX Normalization**: Converts line items in `EUR`, `MDL`, `RON`, and `USD` into `EUR` using configurable reference rates and `round2` precision while preserving original currencies for audit traceability.
+- **Country Per-Diem Cap Engine**: Computes inclusive trip duration in UTC calendar days and caps eligible meal charges against configured daily limits (`Moldova`, `Romania`, `EU Standard`, `US`).
+- **SHA-256 Duplicate Detection**: Normalizes merchant legal suffixes (`SRL`, `SA`, `GmbH`, `LLC`, `Inc`) and diacritics into a synchronous TypeScript SHA-256 fingerprint (`merchantNorm|receiptDate|total|currency`) to block repeat claims.
+- **Automatic Partial Subset Deduction**: When a single receipt mixes valid lodging or transit with prohibited items (alcohol, minibar, spa, seat upgrades), weekend charges outside the approved trip window, or meals over per-diem, ExpensePilot calculates the exact reimbursable subset (`compliantEur`) and excluded balance (`deductedEur`).
+- **Human-in-the-Loop Triage & ERP Exports**: Three-tier triage verdicts (`Auto-Approved`, `Needs Finance Review`, `Policy Violation`), one-click **Approve Compliant Subset**, printable A4 expense vouchers (`.md` / `.txt` / Print), RFC-4180 payroll CSV export with formula-injection neutralization, and SSRF-safe Slack/Telegram webhook dispatch.
+
+## Interface Tour
+
+<table>
+  <tr>
+    <td width="50%">
+      <strong>Finance Command Center</strong><br />
+      <img src="docs/images/command_center.png" alt="ExpensePilot Command Center with pending metrics, recent claims ledger, and responsibility matrix" />
+    </td>
+    <td width="50%">
+      <strong>Receipt Intake & Live Policy Audit</strong><br />
+      <img src="docs/images/submit_policy_audit.png" alt="ExpensePilot receipt upload form and live deterministic policy breakdown showing compliant vs excluded amounts" />
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <strong>Finance Approvals & Partial Deduction</strong><br />
+      <img src="docs/images/approvals_partial_deduct.png" alt="ExpensePilot approval triage queue with one-click Approve Compliant Subset and A4 Voucher controls" />
+    </td>
+    <td width="50%">
+      <strong>Per-Diem Caps, FX Rates & Ledger</strong><br />
+      <img src="docs/images/policies_fx.png" alt="ExpensePilot policy thresholds, country per-diem limits, EUR conversion rates, and employee ledger" />
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <strong>Mobile Responsive Layout (390px)</strong><br />
+  <img src="docs/images/mobile_responsive.png" alt="ExpensePilot responsive mobile view at 390px width" width="320" />
+</p>
 
 ## Architecture & Security
 
-- **Server-Side Persistence**: Isolated `expensepilot_*` tables in Supabase Postgres protected by a server secret header and Row Level Security, with per-session isolation and `localStorage` fallback when unconfigured.
-- **Input & Abuse Controls**: `4 MB` file upload limit, `20,000`-character receipt text cap, `1,000`-character manual note limit, sliding-window rate limiting (`5` requests per `2` minutes, `25` per day per IP, `120` per day global), and strict public-URL SSRF checks for outbox webhooks.
+- **Server-Side Persistence (`Supabase Postgres`)**: Workspaces, employees, claims, audit logs, outbox events, and rate-limit buckets store in isolated `public.expensepilot_*` tables protected by Row Level Security and the `x-expensepilot-server-secret` header, with automatic browser `localStorage` fallback when unconfigured.
+- **Input & Abuse Controls**: `4 MB` upload cap with binary header inspection, `20,000`-character receipt text limit, `1,000`-character note ceiling, sliding-window AI rate limiting (`5 / 2 min` and `25 / day` per IP, `120 / day` global), and strict public-URL SSRF filtering on webhook dispatches (blocking loopback, private IPv4/IPv6 ranges, integer IP literals, metadata endpoints, and HTTP redirects).
 
-## Local Development
+## Local Development & Verification
 
 ```bash
 npm install
@@ -38,12 +98,10 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open `http://localhost:3000`. All core features, deterministic receipt parsing, FX conversion, partial subset calculation, A4 voucher printing, and CSV export work locally without external API keys.
-
-### Verification
+Open `http://localhost:3000`. Deterministic receipt parsing, multi-currency FX math, partial subset calculation, A4 voucher printing, and payroll CSV export run out of the box with zero external API keys required.
 
 ```bash
-npm test
+npm test       # Vitest domain, fallback, duplicate SHA-256, FX, magic-byte & SSRF suites
 npm run typecheck
 npm run lint
 npm run build
