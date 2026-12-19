@@ -36,14 +36,12 @@
 
 Finance teams spend hours manually auditing employee travel claims across currencies (`EUR`, `MDL`, `RON`, `USD`), verifying country per-diem limits, and checking receipt line items for prohibited expenses or duplicate submissions. ExpensePilot extracts structured data from `PDF`, `DOCX`, and `TXT` receipts, applies deterministic policy and FX rules, separates compliant reimbursable subsets from disallowed charges, and exports printable A4 expense vouchers and accounting payroll CSV batches.
 
-### Portfolio Positioning (0% Overlap)
-
-Audited across all repositories in `B:\workgit`:
+### Ecosystem Positioning (0% Overlap)
 
 | Repository | Scope | Role in Ecosystem |
 | :--- | :--- | :--- |
-| `reconcileai` | External Vendor AP | Matches supplier invoices against Purchase Orders and Goods Receipts (`3-way AP matching`). |
-| `hr-autopilot` | HR Operations | Manages CV onboarding, leave overlap analysis, and employee offboarding liquidation. |
+| [`reconcileai`](https://github.com/alexandrmotologa/reconcileai) | External Vendor AP | Matches supplier invoices against Purchase Orders and Goods Receipts (`3-way AP matching`). |
+| [`hr-autopilot`](https://github.com/alexandrmotologa/hr-autopilot) | HR Operations | Manages CV onboarding, leave overlap analysis, and employee offboarding liquidation. |
 | **`expensepilot`** | **Employee T&E Compliance** | **Parses employee receipts (`PDF`/`DOCX`/`TXT`), normalizes `EUR`/`MDL`/`RON`/`USD`, enforces country per-diem caps, detects SHA-256 duplicates, and settles compliant subsets.** |
 
 ## Core Capabilities

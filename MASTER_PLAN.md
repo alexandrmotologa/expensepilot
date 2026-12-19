@@ -14,12 +14,12 @@ Finance and operations teams waste hours every month auditing employee travel an
 2. **Policy Violations Hidden in Line Items**: Non-reimbursable items (alcohol, personal upgrades, weekend charges outside travel dates, missing VAT receipts, or duplicate claims across months) slip through manual spot checks.
 3. **Slow Reimbursements & Accounting Friction**: Valid low-risk claims under policy caps wait weeks behind manual reviews because finance has no automated triage separating clean expenses from policy anomalies.
 
-### 1.2 Differentiation from Existing Portfolio (`0% Overlap`)
-Audited against all existing repositories in `B:\workgit`:
-- **`reconcileai`** (Go + React 19): Enterprise Accounts Payable engine matching external vendor Invoices against Purchase Orders and Goods Receipts (3-way AP matching). Does not handle employee T&E receipts, per-diem caps, or partial employee reimbursement.
-- **`hr-autopilot`** (Next.js + TypeScript): Employee onboarding, leave overlap detection, and offboarding exit liquidation. Does not parse travel receipts, convert multi-currency line items, or audit expense policies.
-- **`claimguard`** (Go + React 19): Wire-speed semantic claim verification and anti-hallucination LLM streaming reverse proxy. Unrelated to corporate expense accounting.
-- **`formpilot`** / **`skupilot`** / **`auditforge`**: Sales CRM reverse-ETL, e-commerce catalog enrichment, and cryptographic Merkle audit logs respectively.
+### 1.2 Ecosystem Positioning (`0% Overlap`)
+Clear functional boundaries with companion repositories:
+- **[`reconcileai`](https://github.com/alexandrmotologa/reconcileai)** (Go + React 19): Enterprise Accounts Payable engine matching external vendor Invoices against Purchase Orders and Goods Receipts (3-way AP matching). Does not handle employee T&E receipts, per-diem caps, or partial employee reimbursement.
+- **[`hr-autopilot`](https://github.com/alexandrmotologa/hr-autopilot)** (Next.js + TypeScript): Employee onboarding, leave overlap detection, and offboarding exit liquidation. Does not parse travel receipts, convert multi-currency line items, or audit expense policies.
+- **[`claimguard`](https://github.com/alexandrmotologa/claimguard)** (Go + React 19): Wire-speed semantic claim verification and anti-hallucination LLM streaming reverse proxy. Unrelated to corporate expense accounting.
+- **[`formpilot`](https://github.com/alexandrmotologa/formpilot)** / **[`skupilot`](https://github.com/alexandrmotologa/skupilot)** / **[`auditforge`](https://github.com/alexandrmotologa/auditforge)**: Sales CRM reverse-ETL, e-commerce catalog enrichment, and cryptographic Merkle audit logs respectively.
 - **`expensepilot`** *(This Project)*: Employee **T&E (Travel & Expense) Policy Engine** combining real receipt PDF/DOCX/TXT parsing, deterministic multi-currency FX conversion (`EUR`/`MDL`/`USD`/`RON`), Moldova/Romania/EU/US per-diem allowance calculators, SHA-256 duplicate receipt hash detection, weekend/prohibited-item policy flags, automatic partial subset calculation, human finance sign-off gates, printable A4 vouchers, and payroll accounting CSV export.
 
 ### 1.3 Portfolio, GitHub & LinkedIn Positioning
@@ -132,7 +132,7 @@ $$\text{ReimbursableEur} = \sum_{j : l_j \text{ eligible and non-meal}} \text{Am
 ## 6. Directory Structure & Persistence
 
 ```text
-B:\workgit\expensepilot\
+expensepilot/
 ├── src/
 │   ├── app/
 │   │   ├── page.tsx                         # Finance Command Center
